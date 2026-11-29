@@ -41,14 +41,14 @@ const imagemErro = document.getElementById('imagemErro');
 const removerImagem = document.getElementById('removerImagemAtividade');
 
 form.addEventListener("submit", (event) => {
-  if (validarFormulario()) {
-    console.log('Formulário validado com sucesso.')
-  } else {
-    console.log('Verificação do formulário inválida ou apresentou erros.')
+  if (!validarFormulario()) {
     event.preventDefault();
-
   }
 });
+
+titulo.addEventListener('input', () =>{
+    validarTitulo();
+})
 
 function validarFormulario(){
     let formularioValido = true;
@@ -61,6 +61,7 @@ function validarFormulario(){
     if(!validarSituacao()) formularioValido = false;
     if(!validarAnoLetivo()) formularioValido = false;
     if(!validarSemestre()) formularioValido = false;
+    if(imagem.files.length > 0 && !validarImagem()) formularioValido = false;
     
     return formularioValido;
 }
@@ -182,13 +183,25 @@ imagem.addEventListener('change', () =>{
     
 })
 function validarImagem(){
-    let arquivo = imagem.files[0];
+    const arquivo = imagem.files[0];
+    if(previewImagem.src.startsWith('blob:')) URL.revokeObjectURL(previewImagem.src);
+    previewImagem.src = '';
+    previewImagem.classList.add('d-none');
+    previewPlaceholder.classList.remove('d-none');
+
+    if(!arquivo){
+        botaoImagem.classList.remove('border-danger', 'is-invalid');
+        imagemErro.classList.remove('d-block', 'text-center');
+        imagemErro.textContent = '';
+        return true;
+    }
     
     if(arquivo.type != 'image/webp' && arquivo.type != 'image/jpeg' && arquivo.type != 'image/jpg' && arquivo.type != 'image/png'){
         botaoImagem.classList.add('border-danger')
         botaoImagem.classList.add('is-invalid')
         imagemErro.textContent = 'Arquivos aceitos: WEBP, PNG, JPEG & JPG!';
         imagemErro.classList.add('d-block', 'text-center');
+        return false;
     }
 
     //caso não possua uma imagem com mais de 5MB, altere os valores de 1024 para 10 ou menos.
@@ -197,6 +210,7 @@ function validarImagem(){
         botaoImagem.classList.add('is-invalid')
         imagemErro.textContent = 'O arquivo não pode ter mais de 5MB!';
         imagemErro.classList.add('d-block', 'text-center');
+        return false;
     }
     else{
         botaoImagem.classList.remove('border-danger')
@@ -206,10 +220,16 @@ function validarImagem(){
         previewImagem.src = URL.createObjectURL(arquivo);
         previewImagem.classList.remove('d-none')
         previewPlaceholder.classList.add('d-none')
+        return true;
     }
 }
 removerImagem.addEventListener('click', () =>{
+    imagem.value = '';
+    if(previewImagem.src.startsWith('blob:')) URL.revokeObjectURL(previewImagem.src);
     previewImagem.src = '';
     previewImagem.classList.add('d-none')
     previewPlaceholder.classList.remove('d-none')
+    botaoImagem.classList.remove('border-danger', 'is-invalid');
+    imagemErro.classList.remove('d-block', 'text-center');
+    imagemErro.textContent = '';
 })

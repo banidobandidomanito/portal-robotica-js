@@ -1,82 +1,56 @@
 //filtro de tipo - atividade
 const atividadesTipo = document.getElementById('filtrarTipoAtividade');
 const cards = document.querySelectorAll('.todos');
-// 
-function filtrarTipo(){
-            cards.forEach(card => {
-                if(atividadesTipo.value === 'todos' || card.classList.contains(atividadesTipo.value))
-                    card.classList.remove('d-none');
-                else{card.classList.add('d-none')};
-            })
-            atividadesBuscar.textContent = ''
-            atividadesBuscar.value = ''
-            IFnenhumRetorno.textContent = '';
-
-        }
-//filtro de título - atividade
 const atividadesBuscar = document.getElementById('buscarAtividade');
+const estudanteTipo = document.getElementById('filtrarTipoEstudante');
+const estudanteBuscar = document.getElementById('buscarEstudante');
+const IFnenhumRetorno = document.getElementById('nenhumRetorno');
+
+function filtrarTipo(){
+    const pesquisa = atividadesBuscar.value.toLowerCase().trim();
+    let retornos = 0;
+
+    cards.forEach(card => {
+        const titulo = card.querySelector('.card-title').textContent.toLowerCase();
+        const tipoCorresponde = atividadesTipo.value === 'todos' || card.classList.contains(atividadesTipo.value);
+        const textoCorresponde = titulo.includes(pesquisa);
+
+        if(tipoCorresponde && textoCorresponde){
+            card.classList.remove('d-none');
+            retornos++;
+        }else{card.classList.add('d-none');}
+    });
+
+    if(retornos == 0){
+        IFnenhumRetorno.textContent = pesquisa ? `Nenhum resultado encontrado para ${pesquisa}` : 'Nenhum resultado encontrado.';
+    }else{IFnenhumRetorno.textContent = ''}
+}
+//filtro de título - atividade
 function buscarAtividade(){
-    const titulos = document.querySelectorAll('.card-title');
-    atividadesBuscar.addEventListener('input', () =>{
-        let pesquisa = atividadesBuscar.value.toLowerCase().trim();
-        let retornos = 0;
-        let IFnenhumRetorno = document.getElementById('nenhumRetorno');
-    
-        titulos.forEach(titulo =>{
-            let card = titulo.closest('.todos');
-            let pesquisado = titulo.textContent.toLowerCase().includes(pesquisa);
-            atividadesTipo.value = 'todos';
-    
-            if(pesquisado){
-                
-                console.log(`input: ${pesquisa} | contido em: ${titulo.textContent}`);
-                card.classList.remove('d-none');
-                retornos ++;
-            }else{card.classList.add('d-none');}
-        })
-        if(retornos == 0){
-            IFnenhumRetorno.textContent = `Nenhum resultado encontrado para ${pesquisa}`;
-        }else{IFnenhumRetorno.textContent = ''}
-    })
+    filtrarTipo();
 }
 
 // filtro de categoria - estudante
-const estudanteTipo = document.getElementById('filtrarTipoEstudante');
-const estudanteBuscar = document.getElementById('buscarEstudante');
+function filtrarTipoEst(){
+    const pesquisa = estudanteBuscar.value.toLowerCase().trim();
+    let retornos = 0;
 
- function filtrarTipoEst(){
     cards.forEach(card => {
-        if(estudanteTipo.value === 'todos' || card.classList.contains(estudanteTipo.value))
+        const nome = card.querySelector('.card-title').textContent.toLowerCase();
+        const tipoCorresponde = estudanteTipo.value === 'todos' || card.classList.contains(estudanteTipo.value);
+        const textoCorresponde = nome.includes(pesquisa);
+
+        if(tipoCorresponde && textoCorresponde){
             card.classList.remove('d-none');
-        else{card.classList.add('d-none')};
-    })
-    estudanteBuscar.textContent = ''
-    estudanteBuscar.value = ''
-    IFnenhumRetorno.textContent = '';
+            retornos++;
+        }else{card.classList.add('d-none');}
+    });
+
+    if(retornos == 0){
+        IFnenhumRetorno.textContent = pesquisa ? `Nenhum resultado encontrado para ${pesquisa}` : 'Nenhum resultado encontrado.';
+    }else{IFnenhumRetorno.textContent = ''}
 }
 //filtro de busca - estudante
-const IFnenhumRetorno = document.getElementById('nenhumRetorno');
 function buscarEstudante(){
-    const nomes = document.querySelectorAll('.card-title');
-    
-    estudanteBuscar.addEventListener('input', () =>{
-        let pesquisa = estudanteBuscar.value.toLowerCase().trim();
-        let retornos = 0;
-    
-        nomes.forEach(nome =>{
-            let card = nome.closest('.todos');
-            let pesquisado = nome.textContent.toLowerCase().includes(pesquisa);
-            estudanteTipo.value = 'todos';
-    
-            if(pesquisado){
-                
-                console.log(`input: ${pesquisa} | contido em: ${nome.textContent}`);
-                card.classList.remove('d-none');
-                retornos ++;
-            }else{card.classList.add('d-none');}
-        })
-        if(retornos == 0){
-            IFnenhumRetorno.textContent = `Nenhum resultado encontrado para ${pesquisa}`;
-        }else{IFnenhumRetorno.textContent = ''}
-    })
+    filtrarTipoEst();
 }
