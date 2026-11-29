@@ -46,6 +46,7 @@ form.addEventListener("submit", (event) => {
   } else {
     console.log('Verificação do formulário inválida ou apresentou erros.')
     event.preventDefault();
+
   }
 });
 
@@ -69,10 +70,10 @@ function validarTitulo() {
     titulo.classList.add("is-invalid");
     tituloErro.textContent = "Digite o título da atividade!";
     return false;
-  } else if (titulo.value.trim().length < 3) {
+  } else if (titulo.value.trim().length < 3 || titulo.value.trim().length > 86) {
     titulo.classList.add("is-invalid");
     tituloErro.textContent =
-      "O título da atividade deve conter pelo menos 3 caracteres!";
+      'O título deve ter entre 3 a 86 caracteres!';
     return false;
   } else {
     titulo.classList.remove("is-invalid");

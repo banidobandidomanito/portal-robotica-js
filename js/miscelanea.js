@@ -10,11 +10,12 @@ function filtrarTipo(){
             })
             atividadesBuscar.textContent = ''
             atividadesBuscar.value = ''
+            IFnenhumRetorno.textContent = '';
 
         }
 //filtro de título - atividade
+const atividadesBuscar = document.getElementById('buscarAtividade');
 function buscarAtividade(){
-    const atividadesBuscar = document.getElementById('buscarAtividade');
     const titulos = document.querySelectorAll('.card-title');
     atividadesBuscar.addEventListener('input', () =>{
         let pesquisa = atividadesBuscar.value.toLowerCase().trim();
@@ -51,15 +52,16 @@ const estudanteBuscar = document.getElementById('buscarEstudante');
     })
     estudanteBuscar.textContent = ''
     estudanteBuscar.value = ''
+    IFnenhumRetorno.textContent = '';
 }
 //filtro de busca - estudante
+const IFnenhumRetorno = document.getElementById('nenhumRetorno');
 function buscarEstudante(){
     const nomes = document.querySelectorAll('.card-title');
     
     estudanteBuscar.addEventListener('input', () =>{
         let pesquisa = estudanteBuscar.value.toLowerCase().trim();
         let retornos = 0;
-        let IFnenhumRetorno = document.getElementById('nenhumRetorno');
     
         nomes.forEach(nome =>{
             let card = nome.closest('.todos');
