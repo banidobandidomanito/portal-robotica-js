@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>React JS - Apresentação Acadêmica</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #273449;
+      --text: #f8fafc;
+      --muted: #a8b3c7;
+      --border: #475569;
+      --accent: #61dafb;
+      --accent-strong: #38bdf8;
+      --purple: #7952b3;
+      --success: #10b981;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      height: 100vh;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .deck { position: relative; height: 100%; }
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 2.2rem 3.5rem 5.2rem;
+      overflow-y: auto;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(.985);
+      transition: opacity .25s ease, transform .25s ease;
+    }
+    .slide.active { opacity: 1; visibility: visible; transform: scale(1); z-index: 10; }
+    .slide-header {
+      min-height: 3.3rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.35rem;
+      padding-bottom: .65rem;
+      border-bottom: 2px solid var(--border);
+    }
+    .slide-title { margin: 0; color: var(--accent); font-size: clamp(1.45rem, 2.5vw, 2rem); font-weight: 800; }
+    .slide-subtitle { color: var(--muted); font-size: .92rem; }
+    .slide-content { flex: 1; display: flex; flex-direction: column; gap: 1.35rem; }
+    .cover {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      background: radial-gradient(circle at 72% 24%, rgba(97,218,251,.18), transparent 28%), var(--bg);
+    }
+    .react-mark {
+      width: 130px;
+      height: 130px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 1.35rem;
+      filter: drop-shadow(0 12px 28px rgba(97,218,251,.18));
+    }
+    .react-mark svg { width: 130px; height: 130px; }
+    .cover h1 { margin: 0 0 .55rem; font-size: clamp(2.6rem, 7vw, 5rem); line-height: 1; }
+    .cover h2 { margin: 0 0 1.2rem; color: var(--accent); font-size: clamp(1.25rem, 3vw, 2rem); }
+    .cover p { margin: .25rem 0; color: var(--muted); }
+    .tag {
+      display: inline-block;
+      margin-top: 1.2rem;
+      padding: .45rem .9rem;
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      background: rgba(97,218,251,.09);
+      color: #ccefff;
+      font-weight: 700;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1.35rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1.35rem; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1.35rem; }
+    .card, .code-panel, .demo-panel {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--panel);
+      padding: 1.15rem 1.25rem;
+    }
+    .card h3 { margin: 0 0 .55rem; color: var(--accent); font-size: 1.08rem; }
+    .card p, .card li { color: #dbe5f2; }
+    .lead { color: #dbe5f2; font-size: 1rem; line-height: 1.55; }
+    .instruction {
+      border-left: 4px solid var(--accent);
+      border-radius: 6px;
+      background: rgba(97,218,251,.08);
+      padding: .75rem 1rem;
+      color: #ccefff;
+    }
+    .callout { border-radius: 8px; padding: .8rem 1rem; background: var(--panel-2); border: 1px solid var(--border); }
+    .callout.info { border-left: 4px solid var(--accent-strong); }
+    .callout.warning { border-left: 4px solid var(--warning); }
+    .code-panel pre {
+      max-height: 240px;
+      margin: 0;
+      overflow: auto;
+      color: #dbeafe;
+      font-family: "Fira Code", Consolas, monospace;
+      font-size: .86rem;
+      line-height: 1.55;
+      white-space: pre-wrap;
+    }
+    .concept-line { display: flex; gap: 1rem; align-items: center; }
+    .concept-number {
+      flex: 0 0 54px; height: 54px; display: grid; place-items: center;
+      border: 1px solid var(--accent); border-radius: 50%; color: var(--accent); font-weight: 900;
+    }
+    .compare-table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    .compare-table th, .compare-table td { border: 1px solid var(--border); padding: .7rem; vertical-align: top; }
+    .compare-table th { background: #334155; color: var(--accent); }
+    .compare-table tr:nth-child(even) td { background: rgba(51,65,85,.35); }
+    .demo-panel { min-width: 0; }
+    .demo-panel label { display: block; margin-bottom: .25rem; font-weight: 700; }
+    .demo-panel input {
+      width: 100%;
+      margin-bottom: .25rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #0f172a;
+      color: var(--text);
+      padding: .55rem .7rem;
+    }
+    .demo-panel input.invalid { border: 2px solid var(--danger); background: rgba(239,68,68,.08); }
+    .demo-panel input.valid { border: 2px solid var(--success); }
+    .field-error { min-height: 1.35rem; margin: 0 0 .35rem; color: #fca5a5; font-size: .82rem; }
+    .submit-status { min-height: 1.5rem; margin: .6rem 0 0; color: #bfdbfe; }
+    .demo-btn {
+      border: 1px solid var(--accent);
+      border-radius: 6px;
+      background: rgba(97,218,251,.12);
+      color: var(--text);
+      padding: .55rem .8rem;
+      font-weight: 800;
+    }
+    .controls {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      z-index: 100;
+      width: 100%;
+      height: 3.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      padding: 0 1.5rem;
+      border-top: 1px solid var(--border);
+      background: rgba(15,23,42,.97);
+    }
+    .student-footer {
+      position: fixed;
+      left: 1.35rem;
+      bottom: 4.15rem;
+      z-index: 90;
+      min-width: 210px;
+      padding: .5rem .8rem;
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      background: rgba(30,41,59,.94);
+      color: #dbe5f2;
+      box-shadow: 0 8px 24px rgba(0,0,0,.18);
+    }
+    .student-footer p { margin: 0; line-height: 1.35; }
+    .student-footer p:first-child { color: var(--text); font-weight: 800; }
+    .student-footer p:last-child { color: var(--muted); font-size: .78rem; }
+    .btn-nav {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #334155;
+      color: var(--text);
+      padding: .42rem .75rem;
+      font-weight: 700;
+    }
+    .btn-nav:hover { border-color: var(--accent); background: #264d66; }
+    .counter { min-width: 66px; color: var(--muted); text-align: center; font-family: Consolas, monospace; }
+    #jump { max-width: 36vw; border: 1px solid var(--border); border-radius: 6px; background: #334155; color: var(--text); padding: .38rem .5rem; }
+    .reference { color: #dbe5f2; }
+    .reference a { color: var(--accent); text-decoration: none; }
+    .reference a:hover { text-decoration: underline; }
+    .showcase-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+    .showcase-card {
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel);
+      padding: 1rem;
+    }
+    .showcase-card h3 { margin: 0 0 .25rem; color: var(--accent); font-size: 1rem; }
+    .showcase-caption { margin: 0 0 .8rem; color: var(--muted); font-size: .75rem; }
+    .mock-window { overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: #101827; }
+    .mock-topbar { display: flex; justify-content: space-between; gap: .5rem; border-bottom: 1px solid var(--border); padding: .55rem .65rem; color: #e2e8f0; font-size: .75rem; font-weight: 800; }
+    .mock-body { padding: .7rem; }
+    .mock-button {
+      border: 1px solid #53677f;
+      border-radius: 6px;
+      background: #26364b;
+      color: #f8fafc;
+      padding: .32rem .55rem;
+      font-size: .75rem;
+      font-weight: 700;
+    }
+    .mock-button:hover, .mock-button[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); }
+    .mock-art {
+      min-height: 100px;
+      display: grid;
+      place-items: center;
+      border-radius: 6px;
+      background: radial-gradient(circle at 50% 35%, #4f87a9, #172c4a 65%, #111827);
+      color: #e0f2fe;
+      font-size: 2rem;
+    }
+    .mock-copy { margin: .55rem 0; color: #dbe5f2; font-size: .78rem; }
+    .mock-status { min-height: 1.2rem; margin: .45rem 0 0; color: #a5f3fc; font-size: .72rem; }
+    .mock-poster-row { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: .4rem; margin: .6rem 0; }
+    .mock-poster {
+      min-height: 65px;
+      display: flex;
+      align-items: flex-end;
+      border: 1px solid #596a81;
+      border-radius: 5px;
+      background: linear-gradient(145deg, #164e63, #312e81);
+      padding: .3rem;
+      color: white;
+      font-size: .65rem;
+      font-weight: 800;
+      text-align: left;
+    }
+    .mock-poster:nth-child(2) { background: linear-gradient(145deg, #7c2d12, #581c87); }
+    .mock-poster:nth-child(3) { background: linear-gradient(145deg, #166534, #0f172a); }
+    .mock-search { display: grid; grid-template-columns: 1fr auto; gap: .4rem; }
+    .mock-search select, .mock-search input, .mock-comment {
+      min-width: 0;
+      border: 1px solid #53677f;
+      border-radius: 5px;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: .4rem;
+      font-size: .75rem;
+    }
+    .mock-search select { grid-column: 1 / -1; }
+    .mock-footnote { margin: 0; color: var(--muted); font-size: .8rem; text-align: center; }
+    @media (max-width: 900px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      .grid-3 { grid-template-columns: 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .showcase-grid { grid-template-columns: 1fr; }
+      .slide { padding: 1.25rem 1.25rem 5rem; }
+      #jump { max-width: 28vw; }
+    }
+    @media (max-width: 620px) {
+      .slide-header { align-items: flex-start; }
+      .slide-subtitle { display: none; }
+      .grid-4 { grid-template-columns: 1fr; }
+      .controls { padding: 0 .55rem; }
+      .btn-nav { padding: .38rem .45rem; font-size: .78rem; }
+      #jump { max-width: 26vw; font-size: .72rem; }
+      .counter { min-width: 52px; }
+      .react-mark, .react-mark svg { width: 90px; height: 90px; }
+      .student-footer { left: .55rem; bottom: 4.05rem; min-width: 180px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="deck" id="deck">
+    <section class="slide cover active">
+      <div>
+        <div class="react-mark" aria-label="Logo do React">
+          <svg viewBox="-52 -52 104 104" role="img" aria-label="React">
+            <circle r="7" fill="#61dafb"/>
+            <g fill="none" stroke="#61dafb" stroke-width="5">
+              <ellipse rx="44" ry="17"/>
+              <ellipse rx="44" ry="17" transform="rotate(60)"/>
+              <ellipse rx="44" ry="17" transform="rotate(120)"/>
+            </g>
+          </svg>
+        </div>
+        <h1>React JS</h1>
+        <h2>Biblioteca JavaScript de interfaces</h2>
+        <p>Instituto Federal de Mato Grosso do Sul</p>
+        <aside class="student-footer" aria-label="Identificação dos estudantes">
+            <p>Gabriel Benial <br> João Augusto</p>
+        </aside>
+      </div>
+    </section>
+
+    <section class="slide">
+      <header class="slide-header"><h2 class="slide-title">Conceito e natureza</h2><span class="slide-subtitle">O que é React?</span></header>
+      <div class="slide-content">
+        <div class="grid-2">
+          <article class="card">
+            <h3>Definição</h3>
+            <p class="lead">Biblioteca JavaScript de código aberto para criar interfaces de usuário, especialmente em aplicações web.</p>
+            <p>Desenvolvida originalmente pelo Facebook, atualmente Meta.</p>
+          </article>
+          <article class="card">
+            <h3>Componentes</h3>
+            <p class="lead">A interface é dividida em pequenas partes reutilizáveis.</p>
+            <p>Isso facilita a organização e a manutenção do código.</p>
+          </article>
+        </div>
+        <div class="callout info"><strong>Biblioteca</strong>, não framework completo de aplicação.</div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <header class="slide-header"><h2 class="slide-title">Finalidade e funcionamento</h2><span class="slide-subtitle">Renderização declarativa</span></header>
+      <div class="slide-content">
+        <div class="instruction">Descrever <strong>como a interface deve ficar</strong>; React atualiza o conteúdo conforme os dados mudam, sem recarregar a página inteira.</div>
+        <div class="grid-3">
+          <article class="card"><h3>Interface dinâmica</h3><p>Reage às mudanças de dados e às interações do usuário.</p></article>
+          <article class="card"><h3>Estado</h3><p>Armazena dados que mudam.</p></article>
+          <article class="card"><h3>Declaratividade</h3><p>Define o resultado esperado para cada estado.</p></article>
+        </div>
+        <div class="code-panel">
+<pre>const [nome, setNome] = React.useState("");
+
+function Cabecalho() {
+  return &lt;h1&gt;Olá, {nome || "visitante"}!&lt;/h1&gt;;
+}</pre>
+        </div>
+        <div class="grid-2">
+          <div class="card"><h3>Estado muda</h3><p><code>setNome("Ana")</code> solicita uma nova atualização.</p></div>
+          <div class="card"><h3>Interface reage</h3><p>A função do componente é executada novamente e mostra “Olá, Ana!”.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <header class="slide-header"><h2 class="slide-title">Relação com os recursos web</h2><span class="slide-subtitle">React não substitui HTML e CSS</span></header>
+      <div class="slide-content">
+        <div class="grid-4">
+          <article class="card"><h3>HTML5</h3><p>Estrutura.</p></article>
+          <article class="card"><h3>CSS</h3><p>Aparência e layout.</p></article>
+          <article class="card"><h3>Bootstrap</h3><p>Estilos prontos.</p></article>
+          <article class="card"><h3>JavaScript</h3><p>Eventos e estado.</p></article>
+        </div>
+        <div class="callout info">React trabalha junto com HTML, CSS e Bootstrap: gerencia eventos, acompanha valores e atualiza a interface por estado e renderização declarativa.</div>
+        <table class="compare-table">
+          <thead><tr><th>HTML/CSS</th><th>JavaScript convencional</th><th>React</th></tr></thead>
+          <tbody>
+            <tr><td>Estrutura e estilo</td><td>Seleciona elementos e altera o DOM manualmente</td><td>Renderiza componentes a partir do estado</td></tr>
+            <tr><td>Formulários e atributos</td><td><code>addEventListener</code>, <code>textContent</code> e <code>classList</code></td><td>Estado controlado e renderização condicional</td></tr>
+            <tr><td>Flexbox, Grid e Bootstrap</td><td>Podem ser usados normalmente</td><td>Podem envolver ou compor componentes React</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="slide">
+      <header class="slide-header"><h2 class="slide-title">Validação: JavaScript x React</h2><span class="slide-subtitle">Mesmos campos e regras</span></header>
+      <div class="slide-content">
+        <div class="grid-2">
+          <article class="card">
+            <h3>JavaScript convencional</h3>
+            <div class="code-panel"><pre>nome.classList.add("invalid");
+erro.textContent = "Informe o nome.";
+
+// Corrigir:
+erro.textContent = "";
+nome.classList.remove("invalid");</pre></div>
+            <p class="lead">Mensagens de erro são atualizadas manualmente com <code>textContent</code>.</p>
+          </article>
+          <article class="card">
+            <h3>React</h3>
+            <div class="code-panel"><pre>setErros({
+  ...erros,
+  nome: nome.trim() ? "" : "Informe o nome."
+});</pre></div>
+            <p class="lead">Mensagens são renderizadas condicionalmente a partir do estado.</p>
+          </article>
+        </div>
+        <table class="compare-table">
+          <thead><tr><th>Aspecto</th><th>JavaScript convencional</th><th>React</th></tr></thead>
+          <tbody>
+            <tr><td>Interface</td><td>DOM direto</td><td>Estado e componentes</td></tr>
+            <tr><td>Erro</td><td><code>textContent</code></td><td>Renderização condicional</td></tr>
+            <tr><td>Eventos</td><td><code>addEventListener</code></td><td><code>onChange</code> e <code>onSubmit</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="slide">
+      <header class="slide-header"><h2 class="slide-title">Demonstração em JavaScript</h2><span class="slide-subtitle">Entrada controlada manualmente</span></header>
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="demo-panel">
+            <form id="jsForm" novalidate>
+              <label for="jsNome">Nome completo</label>
+              <input id="jsNome" name="nome" type="text" autocomplete="off" placeholder="Ex.: Ana Silva">
+              <p class="field-error" id="jsNomeErro"></p>
+
+              <label for="jsEmail">E-mail</label>
+              <input id="jsEmail" name="email" type="text" autocomplete="off" placeholder="ana@exemplo.com">
+              <p class="field-error" id="jsEmailErro"></p>
+
+              <label for="jsConfirmar">Confirme o e-mail</label>
+              <input id="jsConfirmar" name="confirmar" type="text" autocomplete="off" placeholder="Repita o e-mail">
+              <p class="field-error" id="jsConfirmarErro"></p>
+              <button class="demo-btn" type="submit">Enviar com JavaScript</button>
+              <p class="submit-status" id="jsStatus" aria-live="polite"></p>
+            </form>
+          </div>
+          <div>
+            <article class="card"><h3>Regras demonstradas</h3>
+              <ol><li>Nome obrigatório.</li><li>E-mail válido.</li><li>Confirmação igual.</li></ol>
+            </article>
+            <article class="card" style="margin-top:.8rem"><h3>Eventos utilizados</h3>
+              <p><code>submit</code> bloqueia erros. <code>input</code> atualiza mensagens.</p>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <header class="slide-header"><h2 class="slide-title">Demonstração em React</h2><span class="slide-subtitle">Mesmas regras, estado controlado</span></header>
+      <div class="slide-content">
+        <div class="grid-2">
+          <div class="demo-panel" id="reactDemo"></div>
+          <div>
+            <article class="card"><h3>Como o estado controla o formulário</h3>
+              <p><code>useState</code> mantém campos e erros.</p>
+              <p><code>onChange</code> atualiza valores.</p>
+              <p><code>onSubmit</code> valida o formulário.</p>
+            </article>
+            <div class="code-panel" style="margin-top:.8rem"><pre>onSubmit={(evento) => {
+  evento.preventDefault();
+  if (validarTudo()) setStatus("Dados válidos.");
+}}</pre></div>
+            <div class="callout info" style="margin-top:.8rem">Sem enviar dados externos, o componente mostra o mesmo resultado visual da versão convencional.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <header class="slide-header"><h2 class="slide-title">Exemplos concretos: interface em ação</h2><span class="slide-subtitle">Protótipos interativos em React</span></header>
+      <div class="slide-content">
+        <div id="websiteDemos"></div>
+        <p class="mock-footnote">Protótipos didáticos inspirados em padrões de interface; não são capturas nem versões oficiais desses serviços.</p>
+      </div>
+    </section>
+
+    <section class="slide">
+      <header class="slide-header"><h2 class="slide-title">Síntese e referências</h2><span class="slide-subtitle">Conclusão da apresentação</span></header>
+      <div class="slide-content">
+        <div class="grid-1">
+          
+          <article class="card reference"><h3>Fontes oficiais</h3>
+            <ul>
+              <li><a href="https://react.dev/" target="_blank" rel="noopener">React — Documentação oficial</a></li>
+              <li><a href="https://react.dev/learn" target="_blank" rel="noopener">React — Aprenda React</a></li>
+              <li><a href="https://developer.mozilla.org/pt-BR/docs/Web/HTML" target="_blank" rel="noopener">MDN — HTML</a></li>
+              <li><a href="https://developer.mozilla.org/pt-BR/docs/Web/JavaScript" target="_blank" rel="noopener">MDN — JavaScript</a></li>
+              <li><a href="https://getbootstrap.com/" target="_blank" rel="noopener">Bootstrap — Documentação oficial</a></li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+
+  <nav class="controls" aria-label="Controles da apresentação">
+    <button class="btn-nav" id="prev" type="button">← Anterior</button>
+    <span class="counter" id="counter"></span>
+    <select id="jump" aria-label="Ir para slide"></select>
+    <button class="btn-nav" id="fullscreen" type="button">Tela cheia</button>
+    <button class="btn-nav" id="next" type="button">Próximo →</button>
+  </nav>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    const slides = [...document.querySelectorAll(".slide")];
+    let current = 0;
+    function showSlide(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((slide, i) => slide.classList.toggle("active", i === current));
+      document.getElementById("counter").textContent = `${current + 1} / ${slides.length}`;
+      document.getElementById("jump").value = current;
+      location.hash = String(current + 1);
+    }
+    document.getElementById("jump").innerHTML = slides.map((slide, i) =>
+      `<option value="${i}">${i + 1}. ${slide.querySelector("h2")?.textContent || "React"}</option>`
+    ).join("");
+    document.getElementById("prev").addEventListener("click", () => showSlide(current - 1));
+    document.getElementById("next").addEventListener("click", () => showSlide(current + 1));
+    document.getElementById("jump").addEventListener("change", event => showSlide(Number(event.target.value)));
+    document.getElementById("fullscreen").addEventListener("click", () => {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else document.documentElement.requestFullscreen?.();
+    });
+    document.addEventListener("keydown", event => {
+      if (/^(INPUT|TEXTAREA|SELECT|BUTTON)$/.test(event.target.tagName)) return;
+      if (["ArrowRight", "PageDown", " "].includes(event.key)) { event.preventDefault(); showSlide(current + 1); }
+      if (["ArrowLeft", "PageUp"].includes(event.key)) { event.preventDefault(); showSlide(current - 1); }
+      if (event.key === "Home") showSlide(0);
+      if (event.key === "End") showSlide(slides.length - 1);
+    });
+    showSlide(Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1), 10) || 1) - 1)));
+
+    const jsForm = document.getElementById("jsForm");
+    const jsNome = document.getElementById("jsNome");
+    const jsEmail = document.getElementById("jsEmail");
+    const jsConfirmar = document.getElementById("jsConfirmar");
+
+    function emailValido(valor) {
+      return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor);
+    }
+    function validarCampoJS(campo) {
+      let mensagem = "";
+      if (campo === jsNome) {
+        mensagem = jsNome.value.trim() ? "" : "Informe o nome completo.";
+      }
+      if (campo === jsEmail) {
+        if (!jsEmail.value.trim()) mensagem = "Informe o e-mail.";
+        else if (!emailValido(jsEmail.value.trim())) mensagem = "Digite um e-mail válido.";
+      }
+      if (campo === jsConfirmar) {
+        if (!jsConfirmar.value.trim()) mensagem = "Confirme o e-mail.";
+        else if (jsConfirmar.value.trim() !== jsEmail.value.trim()) mensagem = "Os e-mails não coincidem.";
+      }
+      const erro = document.getElementById(campo.id + "Erro");
+      erro.textContent = mensagem;
+      campo.classList.toggle("invalid", Boolean(mensagem));
+      campo.classList.toggle("valid", !mensagem && Boolean(campo.value));
+      return !mensagem;
+    }
+    [jsNome, jsEmail, jsConfirmar].forEach(campo => {
+      campo.addEventListener("input", () => {
+        validarCampoJS(campo);
+        if (campo === jsEmail) validarCampoJS(jsConfirmar);
+        document.getElementById("jsStatus").textContent = "";
+      });
+      campo.addEventListener("blur", () => validarCampoJS(campo));
+    });
+    jsForm.addEventListener("submit", event => {
+      event.preventDefault();
+      const valido = [jsNome, jsEmail, jsConfirmar].map(validarCampoJS).every(Boolean);
+      document.getElementById("jsStatus").textContent = valido
+        ? "Dados válidos: envio liberado nesta demonstração."
+        : "Envio bloqueado: corrija os campos destacados.";
+    });
+  </script>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    function FormularioReact() {
+      const [valores, setValores] = useState({ nome: "", email: "", confirmar: "" });
+      const [erros, setErros] = useState({});
+      const [status, setStatus] = useState("");
+
+      function emailValido(valor) {
+        return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor);
+      }
+      function validar(campo, dados = valores) {
+        if (campo === "nome") return dados.nome.trim() ? "" : "Informe o nome completo.";
+        if (campo === "email") {
+          if (!dados.email.trim()) return "Informe o e-mail.";
+          if (!emailValido(dados.email.trim())) return "Digite um e-mail válido.";
+          return "";
+        }
+        if (campo === "confirmar") {
+          if (!dados.confirmar.trim()) return "Confirme o e-mail.";
+          if (dados.confirmar.trim() !== dados.email.trim()) return "Os e-mails não coincidem.";
+          return "";
+        }
+        return "";
+      }
+      function atualizar(evento) {
+        const campo = evento.target.name;
+        const novosValores = { ...valores, [campo]: evento.target.value };
+        setValores(novosValores);
+        setErros({
+          ...erros,
+          [campo]: validar(campo, novosValores),
+          ...(campo === "email" ? { confirmar: validar("confirmar", novosValores) } : {})
+        });
+        setStatus("");
+      }
+      function validarAoSair(campo) {
+        setErros({ ...erros, [campo]: validar(campo) });
+      }
+      function enviarFormulario(evento) {
+        evento.preventDefault();
+        const novosErros = {
+          nome: validar("nome"),
+          email: validar("email"),
+          confirmar: validar("confirmar")
+        };
+        setErros(novosErros);
+        const valido = Object.values(novosErros).every(mensagem => !mensagem);
+        setStatus(valido
+          ? "Dados válidos: envio liberado nesta demonstração."
+          : "Envio bloqueado: corrija os campos destacados.");
+      }
+      function classe(campo) {
+        if (!erros[campo] && valores[campo]) return "valid";
+        if (erros[campo]) return "invalid";
+        return "";
+      }
+      return (
+        <form onSubmit={enviarFormulario} noValidate>
+          <label htmlFor="reactNome">Nome completo</label>
+          <input id="reactNome" name="nome" value={valores.nome} onChange={atualizar} onBlur={() => validarAoSair("nome")} className={classe("nome")} autoComplete="off" placeholder="Ex.: Ana Silva" />
+          <p className="field-error">{erros.nome || ""}</p>
+
+          <label htmlFor="reactEmail">E-mail</label>
+          <input id="reactEmail" name="email" value={valores.email} onChange={atualizar} onBlur={() => validarAoSair("email")} className={classe("email")} autoComplete="off" placeholder="ana@exemplo.com" />
+          <p className="field-error">{erros.email || ""}</p>
+
+          <label htmlFor="reactConfirmar">Confirme o e-mail</label>
+          <input id="reactConfirmar" name="confirmar" value={valores.confirmar} onChange={atualizar} onBlur={() => validarAoSair("confirmar")} className={classe("confirmar")} autoComplete="off" placeholder="Repita o e-mail" />
+          <p className="field-error">{erros.confirmar || ""}</p>
+
+          <button className="demo-btn" type="submit">Enviar com React</button>
+          <p className="submit-status" aria-live="polite">{status}</p>
+        </form>
+      );
+    }
+
+    function RedeSocialDemo() {
+      const [curtido, setCurtido] = useState(false);
+      const [seguindo, setSeguindo] = useState(false);
+      const [comentario, setComentario] = useState("");
+      const [comentarios, setComentarios] = useState(["Projeto novo do laboratório!"]);
+
+      function adicionarComentario(evento) {
+        evento.preventDefault();
+        const texto = comentario.trim();
+        if (!texto) return;
+        setComentarios([...comentarios, texto]);
+        setComentario("");
+      }
+
+      return (
+        <article className="showcase-card">
+          <h3>Rede social</h3>
+          <p className="showcase-caption">Inspirado em um feed de fotos</p>
+          <div className="mock-window">
+            <div className="mock-topbar"><span>lab.robotica</span><button className="mock-button" type="button" aria-pressed={seguindo} onClick={() => setSeguindo(!seguindo)}>{seguindo ? "Seguindo" : "Seguir"}</button></div>
+            <div className="mock-body">
+              <div className="mock-art" role="img" aria-label="Ilustração de um robô">🤖</div>
+              <p className="mock-copy">Projeto de robótica em andamento.</p>
+              <button className="mock-button" type="button" aria-pressed={curtido} onClick={() => setCurtido(!curtido)}>{curtido ? "♥ Curtido" : "♡ Curtir"} · {curtido ? 129 : 128}</button>
+              <div aria-live="polite">{comentarios.map((texto, indice) => <p className="mock-copy" key={`${indice}-${texto}`}>💬 {texto}</p>)}</div>
+              <form className="mock-search" onSubmit={adicionarComentario}>
+                <input className="mock-comment" aria-label="Novo comentário" value={comentario} onChange={evento => setComentario(evento.target.value)} placeholder="Escreva um comentário" />
+                <button className="mock-button" type="submit">Publicar</button>
+              </form>
+            </div>
+          </div>
+          <p className="mock-status">Estado: curtida, seguir e comentários atualizam a interface.</p>
+        </article>
+      );
+    }
+
+    function CatalogoDemo() {
+      const [titulo, setTitulo] = useState("Robótica em Foco");
+      const [salvos, setSalvos] = useState([]);
+      const [status, setStatus] = useState("");
+      const titulos = ["Robótica em Foco", "Código Criativo", "Além da Terra"];
+
+      function alternarSalvo() {
+        setSalvos(salvos.includes(titulo) ? salvos.filter(item => item !== titulo) : [...salvos, titulo]);
+      }
+
+      return (
+        <article className="showcase-card">
+          <h3>Catálogo de vídeos</h3>
+          <p className="showcase-caption">Inspirado em um serviço de streaming</p>
+          <div className="mock-window">
+            <div className="mock-topbar"><span>PLAY+</span><span>Início · Séries · Filmes</span></div>
+            <div className="mock-body">
+              <div className="mock-art" role="img" aria-label="Arte de capa do programa">▶</div>
+              <p className="mock-copy"><strong>{titulo}</strong></p>
+              <div className="mock-poster-row">
+                {titulos.map(nome => <button key={nome} type="button" className="mock-poster" aria-pressed={titulo === nome} onClick={() => { setTitulo(nome); setStatus(""); }}>{nome}</button>)}
+              </div>
+              <button className="mock-button" type="button" onClick={() => setStatus(`Reproduzindo: ${titulo}`)}>▶ Reproduzir</button>{" "}
+              <button className="mock-button" type="button" aria-pressed={salvos.includes(titulo)} onClick={alternarSalvo}>{salvos.includes(titulo) ? "✓ Na lista" : "+ Minha lista"}</button>
+              <p className="mock-status" aria-live="polite">{status || `${salvos.length} título(s) salvo(s).`}</p>
+            </div>
+          </div>
+          <p className="mock-status">Estado: seleção, reprodução e lista pessoal são interativos.</p>
+        </article>
+      );
+    }
+
+    function BuscaHospedagemDemo() {
+      const [destino, setDestino] = useState("Campo Grande");
+      const [hospedes, setHospedes] = useState("2");
+      const [resultado, setResultado] = useState("");
+
+      function buscar(evento) {
+        evento.preventDefault();
+        setResultado(`3 estadias encontradas em ${destino} para ${hospedes} hóspede(s).`);
+      }
+
+      return (
+        <article className="showcase-card">
+          <h3>Busca de hospedagem</h3>
+          <p className="showcase-caption">Inspirado em um portal de estadias</p>
+          <div className="mock-window">
+            <div className="mock-topbar"><span>viajar</span><span>Hospedagens</span></div>
+            <div className="mock-body">
+              <div className="mock-art" role="img" aria-label="Ilustração de hospedagem">⌂</div>
+              <form className="mock-search" onSubmit={buscar}>
+                <label className="visually-hidden" htmlFor="mockDestino">Destino</label>
+                <input id="mockDestino" value={destino} onChange={evento => setDestino(evento.target.value)} placeholder="Destino" />
+                <button className="mock-button" type="submit">Buscar</button>
+                <label className="visually-hidden" htmlFor="mockHospedes">Hóspedes</label>
+                <select id="mockHospedes" value={hospedes} onChange={evento => setHospedes(evento.target.value)}>
+                  <option value="1">1 hóspede</option>
+                  <option value="2">2 hóspedes</option>
+                  <option value="3">3 hóspedes</option>
+                  <option value="4">4 hóspedes</option>
+                </select>
+              </form>
+              <p className="mock-status" aria-live="polite">{resultado || "Escolha destino e hóspedes para buscar."}</p>
+            </div>
+          </div>
+          <p className="mock-status">Estado: filtros alimentam os resultados mostrados.</p>
+        </article>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("websiteDemos")).render(
+      <div className="showcase-grid">
+        <RedeSocialDemo />
+        <CatalogoDemo />
+        <BuscaHospedagemDemo />
+      </div>
+    );
+
+    ReactDOM.createRoot(document.getElementById("reactDemo"))
+      .render(<FormularioReact />);
+  </script>
+</body>
+</html>
